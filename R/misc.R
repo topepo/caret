@@ -620,6 +620,9 @@ parse_sampling <- function(x, check_install = TRUE) {
     } else {
       x <- list(name = x, func = sampling_methods[x][[1]], first = TRUE)
     }
+    if (x$name %in% c("up", "down")) {
+      attr(x, "samples_rows") <- TRUE
+    }
     pkgs <- switch(x$name, rose = "ROSE", smote = "themis", "")
     if (pkgs != "" && check_install) {
       checkInstall(pkgs)
