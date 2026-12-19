@@ -42,18 +42,12 @@ downSample <- function(x, y, list = FALSE, yname = "Class") {
   }
 
   minClass <- min(table(y))
-  x$.outcome <- y
-
-  x <- ddply(
-    x,
-    .(y),
-    function(dat, n) {
-      dat[sample(seq(along.with = dat$.outcome), n), , drop = FALSE]
-    },
-    n = minClass
-  )
-  y <- x$.outcome
-  x <- x[, !(colnames(x) %in% c("y", ".outcome")), drop = FALSE]
+  groups <- sampling_groups(x, y)
+  rows <- lapply(groups, function(i) i[sample.int(length(i), minClass)])
+  rows <- unlist(rows, use.names = FALSE)
+  x <- x[rows, , drop = FALSE]
+  rownames(x) <- NULL
+  y <- y[rows]
   if (list) {
     ## `x` was coerced to a data frame on the way in, so it stays one here
     out <- list(x = x, y = y)
@@ -78,18 +72,18 @@ upSample <- function(x, y, list = FALSE, yname = "Class") {
   }
 
   maxClass <- max(table(y))
-  x$.outcome <- y
-
-  x <- ddply(x, .(y), function(x, top = maxClass) {
-    if (nrow(x) < top) {
-      ind <- sample(seq_len(nrow(x)), size = top - nrow(x), replace = TRUE)
-      ind <- c(seq_len(nrow(x)), ind)
-      x <- x[ind, , drop = FALSE]
+  groups <- sampling_groups(x, y)
+  rows <- lapply(groups, function(i) {
+    extra <- maxClass - length(i)
+    if (extra > 0 && length(i) > 0) {
+      i <- c(i, i[sample.int(length(i), extra, replace = TRUE)])
     }
-    x
+    i
   })
-  y <- x$.outcome
-  x <- x[, !(colnames(x) %in% c("y", ".outcome")), drop = FALSE]
+  rows <- unlist(rows, use.names = FALSE)
+  x <- x[rows, , drop = FALSE]
+  rownames(x) <- NULL
+  y <- y[rows]
   if (list) {
     ## `x` was coerced to a data frame on the way in, so it stays one here
     out <- list(x = x, y = y)
@@ -98,4 +92,11 @@ upSample <- function(x, y, list = FALSE, yname = "Class") {
     colnames(out)[ncol(out)] <- yname
   }
   out
+}
+
+sampling_groups <- function(x, y) {
+  if (length(y) != nrow(x)) {
+    stop("The number of rows in x must match the length of y.")
+  }
+  split(seq_along(y), y)
 }

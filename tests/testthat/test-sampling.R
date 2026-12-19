@@ -83,3 +83,26 @@ test_that("upSample returns the data untouched for a numeric outcome", {
   expect_snapshot_warning(out <- upSample(x, 1:10))
   expect_named(out, c("x", "y"))
 })
+
+test_that("sampling uses the outcome even when a predictor is named y", {
+  x <- data.frame(id = 1:6, y = c(1, 1, 1, 2, 2, 3), .outcome = 11:16)
+  cls <- factor(c("a", rep("b", 5)))
+  set.seed(1)
+  up <- upSample(x, cls)
+  down <- downSample(x, cls)
+  expect_equal(as.vector(table(up$Class)), c(5L, 5L))
+  expect_equal(as.vector(table(down$Class)), c(1L, 1L))
+  for (out in list(up, down)) {
+    expect_identical(out$y, x$y[out$id])
+    expect_identical(out$Class, cls[out$id])
+    expect_identical(out$.outcome, x$.outcome[out$id])
+    expect_identical(rownames(out), as.character(seq_len(nrow(out))))
+  }
+})
+
+test_that("sampling requires one outcome per row", {
+  x <- data.frame(a = 1:5)
+  y <- factor(c("a", "b", "b"))
+  expect_error(upSample(x, y), "number of rows")
+  expect_error(downSample(x, y), "number of rows")
+})
