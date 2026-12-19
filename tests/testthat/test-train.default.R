@@ -696,3 +696,19 @@ test_that("the optimism bootstrap carries case weights into the extra summaries"
   expect_identical(nrow(subs$results), 3L)
   expect_all_false(is.na(subs$results$RMSE))
 })
+
+test_that("up- and down-sampling keep case weights aligned", {
+  x <- data.frame(z = rep(-2:2, each = 2))
+  y <- factor(rep(c("a", "b"), 5))
+  w <- rep(c(1, 9), 5)
+  # Both classes are equally common, so only the order of rows changes.
+  for (scheme in c("up", "down")) {
+    set.seed(19)
+    fit <- train(
+      x, y, method = "glm", weights = w,
+      trControl = trainControl(method = "none", sampling = scheme)
+    )
+    prob <- predict(fit, x, type = "prob")
+    expect_equal(prob$b, rep(0.9, nrow(x)))
+  }
+})

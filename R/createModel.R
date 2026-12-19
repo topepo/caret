@@ -27,7 +27,13 @@
     rownames(x) <- make.names(rownames(x), unique = TRUE)
   }
 
-  if (!is.null(sampling) && sampling$first) {
+  if (!is.null(wts) && isTRUE(attr(sampling, "samples_rows"))) {
+    # Sample row numbers so weights follow reordering and repeated rows.
+    rows <- sampling$func(data.frame(id = seq_along(y)), y)$x$id
+    x <- subset_x(x, rows)
+    y <- y[rows]
+    wts <- wts[rows]
+  } else if (!is.null(sampling) && sampling$first) {
     tmp <- sampling$func(x, y)
     x <- tmp$x
     y <- tmp$y
