@@ -223,7 +223,11 @@ test_that("resampName describes each resampling method", {
   # no control element -> empty string
   expect_identical(caret:::resampName(list()), "")
 
-  expect_identical(rn(mk("cv", number = 10)), "Cross-Validated (10 fold)")
+  expect_identical(rn(mk("cv", number = 10)), "Cross-Validated (3 fold)")
+  expect_identical(
+    rn(list(control = list(method = "cv", number = 10))),
+    "Cross-Validated (10 fold)"
+  )
   expect_identical(
     rn(mk("repeatedcv", number = 10, repeats = 5)),
     "Cross-Validated (10 fold, repeated 5 times)"

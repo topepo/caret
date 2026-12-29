@@ -741,7 +741,12 @@ resampName <- function(x, numbers = TRUE) {
       optimism_boot = ,
       boot_all = ,
       boot632 = paste("Bootstrapped (", numResamp, " reps)", sep = ""),
-      cv = paste("Cross-Validated (", x$control$number, " fold)", sep = ""),
+      cv = paste(
+        "Cross-Validated (",
+        if (numResamp > 0) numResamp else x$control$number,
+        " fold)",
+        sep = ""
+      ),
       repeatedcv = paste(
         "Cross-Validated (",
         x$control$number,

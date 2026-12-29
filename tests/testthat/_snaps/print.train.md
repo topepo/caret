@@ -123,7 +123,7 @@
        3 classes: 'setosa', 'versicolor', 'virginica' 
       
       No pre-processing
-      Resampling: Cross-Validated (10 fold) 
+      Resampling: Cross-Validated (3 fold) 
       Summary of sample sizes: 30, 30, 30 
       Resampling results:
       
