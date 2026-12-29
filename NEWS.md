@@ -1,5 +1,6 @@
 ## Changes in version 7.1-1
 
+- `print.train()` and resampled confusion matrices show the number of folds actually used for ordinary cross-validation when a custom index is supplied ([#1521](https://github.com/topepo/caret/issues/1521)).
 
 ## Changes in version 7.1-0
 
